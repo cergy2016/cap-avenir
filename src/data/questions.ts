@@ -1,0 +1,707 @@
+import { Question, QuestionOption, RiasecFamily } from '../types/orientation';
+
+function createRiasecOptions(family: RiasecFamily): QuestionOption[] {
+  return [
+    {
+      id: '1',
+      label: 'Pas du tout',
+      riasecWeight: 0,
+      familyBoosts: { [family]: 0 },
+      weightDescription: `0 point sur la famille ${family}`,
+    },
+    {
+      id: '2',
+      label: 'Un peu',
+      riasecWeight: 1,
+      familyBoosts: { [family]: 1 },
+      weightDescription: `1 point sur la famille ${family}`,
+    },
+    {
+      id: '3',
+      label: 'Moyennement',
+      riasecWeight: 2,
+      familyBoosts: { [family]: 2 },
+      weightDescription: `2 points sur la famille ${family}`,
+    },
+    {
+      id: '4',
+      label: 'Beaucoup',
+      riasecWeight: 3,
+      familyBoosts: { [family]: 3 },
+      weightDescription: `3 points sur la famille ${family}`,
+    },
+    {
+      id: '5',
+      label: 'Énormément',
+      riasecWeight: 4,
+      familyBoosts: { [family]: 4 },
+      weightDescription: `4 points sur la famille ${family}`,
+    },
+  ];
+}
+
+export const QUESTIONS: Question[] = [
+  // ==========================================
+  // 1. PROFIL (Questions 1 à 4)
+  // ==========================================
+  {
+    number: 1,
+    id: 'q1',
+    category: 'Profil',
+    prompt: 'Aujourd’hui, quelle est ta situation scolaire ou professionnelle ?',
+    helperText: 'Cela nous aide à adapter les formations proposées en France.',
+    options: [
+      {
+        id: 'college',
+        label: 'Au collège (4e ou 3e)',
+        traitValue: 'college',
+        weightDescription: 'Contexte orientation post-3e (CAP, Bac Pro, Bac GT)',
+      },
+      {
+        id: 'lycee_gt',
+        label: 'Au lycée général ou technologique',
+        traitValue: 'lycee_gt',
+        weightDescription: 'Contexte Parcoursup (BTS, BUT, Licence, Prépa, École)',
+      },
+      {
+        id: 'lycee_pro',
+        label: 'En lycée professionnel, CAP ou apprentissage',
+        traitValue: 'lycee_pro',
+        weightDescription: 'Contexte insertion rapide ou poursuite en BTS / Mention complémentaire',
+      },
+      {
+        id: 'etudes_sup',
+        label: 'En études supérieures (BTS, fac, école…)',
+        traitValue: 'etudes_sup',
+        weightDescription: 'Contexte spécialisation ou réorientation post-bac',
+      },
+      {
+        id: 'insertion',
+        label: 'En recherche d’emploi, pause ou reconversion (16-25 ans)',
+        traitValue: 'insertion',
+        weightDescription: 'Contexte formation courte, alternance ou insertion directe',
+      },
+    ],
+  },
+  {
+    number: 2,
+    id: 'q2',
+    category: 'Profil',
+    prompt: 'Côté mobilité, jusqu’où serais-tu prêt(e) à te déplacer pour te former ou travailler ?',
+    options: [
+      {
+        id: 'local',
+        label: 'Rester proche de chez moi (dans ma ville ou mon département)',
+        traitValue: 'local',
+        weightDescription: 'Privilégie les métiers disponibles localement partout en France',
+      },
+      {
+        id: 'regional',
+        label: 'Bouger dans ma région si une bonne opportunité se présente',
+        traitValue: 'regional',
+        weightDescription: 'Accepte une mobilité régionale',
+      },
+      {
+        id: 'national',
+        label: 'Prêt(e) à bouger partout en France, voire à l’étranger',
+        traitValue: 'national',
+        weightDescription: 'Aucune contrainte géographique (+bonus sur métiers spécialisés)',
+      },
+      {
+        id: 'indecis',
+        label: 'Je ne sais pas encore',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre sur la mobilité (aucune pénalité)',
+      },
+    ],
+  },
+  {
+    number: 3,
+    id: 'q3',
+    category: 'Profil',
+    prompt: 'Combien de temps d’études ou de formation te semble idéal après le collège ou le lycée ?',
+    options: [
+      {
+        id: 'court',
+        label: 'Plutôt court et concret (CAP, Bac Pro, certificat : entrer vite dans la vie active)',
+        traitValue: 'court',
+        weightDescription: 'Favorise les métiers niveau CAP / Bac Pro / accès rapide (+18 pts)',
+      },
+      {
+        id: 'intermediaire',
+        label: 'Intermédiaire (2 à 3 ans après le bac : BTS, BUT, Licence pro, Diplôme d’État)',
+        traitValue: 'intermediaire',
+        weightDescription: 'Favorise les métiers niveau Bac+2 / Bac+3 (+18 pts)',
+      },
+      {
+        id: 'long',
+        label: 'Long sans problème (5 ans et plus : Master, École d’ingénieur, Médecine, Droit)',
+        traitValue: 'long',
+        weightDescription: 'Favorise les métiers niveau Bac+5 et plus (+18 pts)',
+      },
+      {
+        id: 'indecis',
+        label: 'Je ne sais pas encore, ça dépendra du métier',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre : explore tous les niveaux d’études équitablement',
+      },
+    ],
+  },
+  {
+    number: 4,
+    id: 'q4',
+    category: 'Profil',
+    prompt: 'Dans ton futur métier, qu’est-ce qui compte le plus pour toi ?',
+    options: [
+      {
+        id: 'utile',
+        label: 'Me sentir utile aux autres, à la société ou à la planète',
+        traitValue: 'utile',
+        familyBoosts: { S: 1 },
+        weightDescription: 'Valorise les métiers à fort impact humain ou environnemental',
+      },
+      {
+        id: 'salaire',
+        label: 'Avoir vite un revenu solide et une bonne sécurité financière',
+        traitValue: 'salaire',
+        familyBoosts: { E: 1 },
+        weightDescription: 'Valorise les métiers porteurs et bien rémunérés',
+      },
+      {
+        id: 'creativite',
+        label: 'Créer, imaginer et m’exprimer librement',
+        traitValue: 'creativite',
+        familyBoosts: { A: 1 },
+        weightDescription: 'Valorise les métiers créatifs et de conception',
+      },
+      {
+        id: 'terrain',
+        label: 'Bouger, travailler sur le terrain et voir des résultats concrets',
+        traitValue: 'terrain',
+        familyBoosts: { R: 1 },
+        weightDescription: 'Valorise les métiers pratiques, artisanaux et de terrain',
+      },
+      {
+        id: 'equilibre',
+        label: 'Avoir un bon équilibre entre travail et vie personnelle',
+        traitValue: 'equilibre',
+        familyBoosts: { C: 1 },
+        weightDescription: 'Valorise les métiers aux horaires réguliers et stables',
+      },
+      {
+        id: 'indecis',
+        label: 'Je ne sais pas encore',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre : aucun filtre prioritaire appliqué',
+      },
+    ],
+  },
+
+  // ==========================================
+  // 2. INTÉRÊTS RIASEC (Questions 5 à 28 : 4 par famille)
+  // ==========================================
+  // --- Série 1 ---
+  {
+    number: 5,
+    id: 'q5',
+    category: 'RIASEC',
+    riasecFamily: 'R',
+    prompt: 'J’aimerais utiliser des outils ou des machines pour réparer, monter ou fabriquer des objets concrets.',
+    options: createRiasecOptions('R'),
+  },
+  {
+    number: 6,
+    id: 'q6',
+    category: 'RIASEC',
+    riasecFamily: 'I',
+    prompt: 'Je serais curieux(se) de comprendre comment fonctionne un programme informatique, une application ou un site web.',
+    options: createRiasecOptions('I'),
+  },
+  {
+    number: 7,
+    id: 'q7',
+    category: 'RIASEC',
+    riasecFamily: 'A',
+    prompt: 'J’aimerais dessiner, créer des visuels, retoucher des photos ou imaginer le design d’un écran.',
+    options: createRiasecOptions('A'),
+  },
+  {
+    number: 8,
+    id: 'q8',
+    category: 'RIASEC',
+    riasecFamily: 'S',
+    prompt: 'J’aimerais prendre soin des autres, rassurer ou aider au quotidien des personnes malades, âgées ou de jeunes enfants.',
+    options: createRiasecOptions('S'),
+  },
+  {
+    number: 9,
+    id: 'q9',
+    category: 'RIASEC',
+    riasecFamily: 'E',
+    prompt: 'J’aimerais présenter une idée, convaincre des personnes ou négocier pour réussir une vente ou un projet.',
+    options: createRiasecOptions('E'),
+  },
+  {
+    number: 10,
+    id: 'q10',
+    category: 'RIASEC',
+    riasecFamily: 'C',
+    prompt: 'J’aimerais vérifier des chiffres, suivre un budget, contrôler des factures ou m’assurer que les comptes sont justes.',
+    options: createRiasecOptions('C'),
+  },
+
+  // --- Série 2 ---
+  {
+    number: 11,
+    id: 'q11',
+    category: 'RIASEC',
+    riasecFamily: 'R',
+    prompt: 'Dans une journée idéale, je préférerais travailler en extérieur, au contact de la nature, des plantes ou sur un chantier.',
+    options: createRiasecOptions('R'),
+  },
+  {
+    number: 12,
+    id: 'q12',
+    category: 'RIASEC',
+    riasecFamily: 'I',
+    prompt: 'J’aimerais enquêter, analyser des données chiffrées ou chercher la cause précise d’une panne ou d’un problème.',
+    options: createRiasecOptions('I'),
+  },
+  {
+    number: 13,
+    id: 'q13',
+    category: 'RIASEC',
+    riasecFamily: 'A',
+    prompt: 'Dans une journée idéale, je préférerais inventer des histoires, rédiger des articles, tourner des vidéos ou animer un média.',
+    options: createRiasecOptions('A'),
+  },
+  {
+    number: 14,
+    id: 'q14',
+    category: 'RIASEC',
+    riasecFamily: 'S',
+    prompt: 'Dans une journée idéale, je préférerais expliquer, transmettre des connaissances, entraîner ou aider quelqu’un à progresser.',
+    options: createRiasecOptions('S'),
+  },
+  {
+    number: 15,
+    id: 'q15',
+    category: 'RIASEC',
+    riasecFamily: 'E',
+    prompt: 'Dans une journée idéale, je préférerais coordonner une équipe, prendre des décisions et faire avancer un projet collectif.',
+    options: createRiasecOptions('E'),
+  },
+  {
+    number: 16,
+    id: 'q16',
+    category: 'RIASEC',
+    riasecFamily: 'C',
+    prompt: 'Dans une journée idéale, je préférerais planifier des horaires, organiser des dossiers et faire en sorte que rien ne soit oublié.',
+    options: createRiasecOptions('C'),
+  },
+
+  // --- Série 3 ---
+  {
+    number: 17,
+    id: 'q17',
+    category: 'RIASEC',
+    riasecFamily: 'R',
+    prompt: 'Je serais curieux(se) de conduire des véhicules, piloter des appareils (comme un drone) ou intervenir sur des équipements techniques.',
+    options: createRiasecOptions('R'),
+  },
+  {
+    number: 18,
+    id: 'q18',
+    category: 'RIASEC',
+    riasecFamily: 'I',
+    prompt: 'Dans une journée idéale, je préférerais observer le vivant, étudier la biologie, la santé animale ou l’environnement.',
+    options: createRiasecOptions('I'),
+  },
+  {
+    number: 19,
+    id: 'q19',
+    category: 'RIASEC',
+    riasecFamily: 'A',
+    prompt: 'Je serais curieux(se) d’imaginer des bâtiments, décorer des lieux, coiffer ou créer des objets esthétiques et originaux.',
+    options: createRiasecOptions('A'),
+  },
+  {
+    number: 20,
+    id: 'q20',
+    category: 'RIASEC',
+    riasecFamily: 'S',
+    prompt: 'Je serais curieux(se) d’écouter les difficultés des gens et de les accompagner pour améliorer leur vie ou trouver un emploi.',
+    options: createRiasecOptions('S'),
+  },
+  {
+    number: 21,
+    id: 'q21',
+    category: 'RIASEC',
+    riasecFamily: 'E',
+    prompt: 'Je serais curieux(se) de lancer ma propre activité, gérer un commerce ou développer une entreprise.',
+    options: createRiasecOptions('E'),
+  },
+  {
+    number: 22,
+    id: 'q22',
+    category: 'RIASEC',
+    riasecFamily: 'C',
+    prompt: 'Je serais curieux(se) de veiller au respect des règles de sécurité, des procédures ou des consignes dans un lieu ou une entreprise.',
+    options: createRiasecOptions('C'),
+  },
+
+  // --- Série 4 ---
+  {
+    number: 23,
+    id: 'q23',
+    category: 'RIASEC',
+    riasecFamily: 'R',
+    prompt: 'J’aimerais préparer de bons plats, travailler la pâte, le bois, le métal ou exercer un métier manuel où l’on crée de la matière.',
+    options: createRiasecOptions('R'),
+  },
+  {
+    number: 24,
+    id: 'q24',
+    category: 'RIASEC',
+    riasecFamily: 'I',
+    prompt: 'J’aimerais lire, comparer des informations et approfondir des sujets techniques, médicaux ou juridiques pour trouver la meilleure solution.',
+    options: createRiasecOptions('I'),
+  },
+  {
+    number: 25,
+    id: 'q25',
+    category: 'RIASEC',
+    riasecFamily: 'A',
+    prompt: 'J’aimerais inventer de nouvelles approches et imaginer des univers originaux plutôt que de répéter exactement les mêmes tâches.',
+    options: createRiasecOptions('A'),
+  },
+  {
+    number: 26,
+    id: 'q26',
+    category: 'RIASEC',
+    riasecFamily: 'S',
+    prompt: 'J’aimerais travailler dans une ambiance d’entraide où échanger avec des collègues, des élèves ou des clients fait partie de chaque heure.',
+    options: createRiasecOptions('S'),
+  },
+  {
+    number: 27,
+    id: 'q27',
+    category: 'RIASEC',
+    riasecFamily: 'E',
+    prompt: 'J’aimerais conseiller des clients, comprendre leurs envies et leur recommander le voyage, le bien ou le service qui leur correspond.',
+    options: createRiasecOptions('E'),
+  },
+  {
+    number: 28,
+    id: 'q28',
+    category: 'RIASEC',
+    riasecFamily: 'C',
+    prompt: 'J’aimerais travailler avec méthode, classer des informations avec précision et suivre des étapes claires jusqu’au bout.',
+    options: createRiasecOptions('C'),
+  },
+
+  // ==========================================
+  // 3. COMPÉTENCES (Questions 29 à 32)
+  // ==========================================
+  {
+    number: 29,
+    id: 'q29',
+    category: 'Compétences',
+    prompt: 'Dans un projet en groupe, quel rôle prends-tu le plus naturellement ?',
+    options: [
+      {
+        id: 'fabriquer',
+        label: 'Mettre la main à la pâte : fabriquer, installer ou régler le matériel',
+        traitValue: 'R',
+        familyBoosts: { R: 1.5 },
+        weightDescription: 'Renforce la compatibilité Réaliste (+1,5 pt dans le matching)',
+      },
+      {
+        id: 'analyser',
+        label: 'Chercher les infos, comprendre ce qui bloque et proposer la solution logique',
+        traitValue: 'I',
+        familyBoosts: { I: 1.5 },
+        weightDescription: 'Renforce la compatibilité Investigateur (+1,5 pt dans le matching)',
+      },
+      {
+        id: 'creer',
+        label: 'Trouver les idées originales, soigner le visuel ou la présentation',
+        traitValue: 'A',
+        familyBoosts: { A: 1.5 },
+        weightDescription: 'Renforce la compatibilité Artistique (+1,5 pt dans le matching)',
+      },
+      {
+        id: 'aider',
+        label: 'Écouter tout le monde, encourager et veiller à ce que chacun trouve sa place',
+        traitValue: 'S',
+        familyBoosts: { S: 1.5 },
+        weightDescription: 'Renforce la compatibilité Social (+1,5 pt dans le matching)',
+      },
+      {
+        id: 'piloter',
+        label: 'Répartir les tâches, motiver le groupe et présenter le résultat devant les autres',
+        traitValue: 'E',
+        familyBoosts: { E: 1.5 },
+        weightDescription: 'Renforce la compatibilité Entreprenant (+1,5 pt dans le matching)',
+      },
+      {
+        id: 'organiser',
+        label: 'Gérer le planning, vérifier qu’il n’y a pas d’erreur et tout finaliser à l’heure',
+        traitValue: 'C',
+        familyBoosts: { C: 1.5 },
+        weightDescription: 'Renforce la compatibilité Conventionnel (+1,5 pt dans le matching)',
+      },
+      {
+        id: 'indecis',
+        label: 'Je ne sais pas encore',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre : aucun ajustement appliqué',
+      },
+    ],
+  },
+  {
+    number: 30,
+    id: 'q30',
+    category: 'Compétences',
+    prompt: 'Parmi ces activités, laquelle te demande le moins d’effort aujourd’hui ?',
+    options: [
+      {
+        id: 'manuel_sport',
+        label: 'Les activités manuelles, le bricolage, la cuisine ou le sport',
+        traitValue: 'manuel',
+        familyBoosts: { R: 1 },
+        weightDescription: 'Atout pratique et gestuel (+bonus métiers manuels/terrain)',
+      },
+      {
+        id: 'sciences_code',
+        label: 'Les sciences, la logique, les maths ou la programmation',
+        traitValue: 'sciences',
+        familyBoosts: { I: 1 },
+        weightDescription: 'Atout analytique et scientifique (+bonus métiers tech/sciences)',
+      },
+      {
+        id: 'arts_langues',
+        label: 'Le dessin, la musique, l’écriture ou les langues',
+        traitValue: 'arts',
+        familyBoosts: { A: 1 },
+        weightDescription: 'Atout créatif et rédactionnel (+bonus métiers création/médias)',
+      },
+      {
+        id: 'relationnel',
+        label: 'Discuter, expliquer à quelqu’un ou organiser des sorties',
+        traitValue: 'relationnel',
+        familyBoosts: { S: 1, E: 0.5 },
+        weightDescription: 'Atout relationnel et pédagogique (+bonus métiers humains/commerce)',
+      },
+      {
+        id: 'gestion_tri',
+        label: 'Classer, gérer un budget ou suivre une méthode étape par étape',
+        traitValue: 'gestion',
+        familyBoosts: { C: 1 },
+        weightDescription: 'Atout organisationnel et rigueur (+bonus métiers gestion/logistique)',
+      },
+      {
+        id: 'indecis',
+        label: 'Je ne sais pas encore',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre',
+      },
+    ],
+  },
+  {
+    number: 31,
+    id: 'q31',
+    category: 'Compétences',
+    prompt: 'Face à un nouvel outil numérique (logiciel, appli, machine connectée), comment te sens-tu ?',
+    options: [
+      {
+        id: 'eleve',
+        label: 'Très à l’aise : j’apprends vite et j’aime explorer de nouveaux logiciels',
+        traitValue: 'eleve',
+        weightDescription: 'Favorise les métiers à forte dimension numérique (+10 pts)',
+      },
+      {
+        id: 'courant',
+        label: 'À l’aise pour les usages courants, sans vouloir passer ma vie derrière un écran',
+        traitValue: 'courant',
+        weightDescription: 'Équilibre entre outils numériques et terrain',
+      },
+      {
+        id: 'terrain',
+        label: 'Je préfère apprendre des gestes concrets plutôt que travailler sur ordinateur',
+        traitValue: 'terrain',
+        weightDescription: 'Favorise les métiers manuels, artisanaux ou relationnels directs (+8 pts)',
+      },
+      {
+        id: 'indecis',
+        label: 'Je ne sais pas',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre',
+      },
+    ],
+  },
+  {
+    number: 32,
+    id: 'q32',
+    category: 'Compétences',
+    prompt: 'Comment préfères-tu apprendre un métier ?',
+    options: [
+      {
+        id: 'alternance',
+        label: 'En alternance ou sur le terrain (stages, apprentissage, pratique directe)',
+        traitValue: 'alternance',
+        weightDescription: 'Favorise fortement les métiers accessibles en apprentissage/alternance (+12 pts)',
+      },
+      {
+        id: 'mixte',
+        label: 'En mélangeant cours concrets, projets en groupe et stages',
+        traitValue: 'mixte',
+        weightDescription: 'Compatible avec BTS, BUT, écoles et formations mixtes',
+      },
+      {
+        id: 'theorie',
+        label: 'Par des études approfondies, de la lecture et de la théorie avant de pratiquer',
+        traitValue: 'theorie',
+        weightDescription: 'Compatible avec les cursus universitaires ou spécialisés longs',
+      },
+      {
+        id: 'indecis',
+        label: 'Je ne sais pas encore',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre',
+      },
+    ],
+  },
+
+  // ==========================================
+  // 4. CONTRAINTES & PRÉFÉRENCES DE TRAVAIL (Questions 33 à 36)
+  // ==========================================
+  {
+    number: 33,
+    id: 'q33',
+    category: 'Contraintes',
+    prompt: 'Quel cadre physique de travail te convient le mieux au quotidien ?',
+    options: [
+      {
+        id: 'terrain',
+        label: 'Bouger souvent, être debout, travailler en atelier ou en extérieur',
+        traitValue: 'terrain',
+        weightDescription: 'Favorise les métiers actifs et de terrain (+12 pts)',
+      },
+      {
+        id: 'bureau',
+        label: 'Être au calme dans un bureau, un studio ou devant un ordinateur',
+        traitValue: 'bureau',
+        weightDescription: 'Favorise les métiers de bureau, création numérique ou gestion (+12 pts)',
+      },
+      {
+        id: 'mixte',
+        label: 'Alterner déplacements, rencontres et temps assis au bureau',
+        traitValue: 'mixte',
+        weightDescription: 'Favorise les métiers hybrides (terrain + bureau)',
+      },
+      {
+        id: 'indecis',
+        label: 'Peu importe / Je ne sais pas',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre',
+      },
+    ],
+  },
+  {
+    number: 34,
+    id: 'q34',
+    category: 'Contraintes',
+    prompt: 'Concernant les horaires de travail, qu’est-ce qui te convient le mieux ?',
+    options: [
+      {
+        id: 'classique',
+        label: 'Des horaires réguliers en journée, du lundi au vendredi',
+        traitValue: 'classique',
+        weightDescription: 'Privilégie les métiers sans travail de nuit ou week-end systématique (+10 pts)',
+      },
+      {
+        id: 'decales',
+        label: 'Les horaires tôt le matin, tard le soir ou le week-end ne me dérangent pas',
+        traitValue: 'decales',
+        weightDescription: 'Ouvre pleinement les métiers santé, cuisine, transport, sécurité, commerce',
+      },
+      {
+        id: 'flexible',
+        label: 'Des horaires souples selon les projets ou en tant qu’indépendant(e)',
+        traitValue: 'flexible',
+        weightDescription: 'Favorise les métiers flexibles, créatifs ou entrepreneuriaux',
+      },
+      {
+        id: 'indecis',
+        label: 'Je ne sais pas encore',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre',
+      },
+    ],
+  },
+  {
+    number: 35,
+    id: 'q35',
+    category: 'Contraintes',
+    prompt: 'Comment préfères-tu organiser tes journées avec les autres ?',
+    options: [
+      {
+        id: 'equipe',
+        label: 'Travailler en équipe soudée presque tout le temps',
+        traitValue: 'equipe',
+        weightDescription: 'Favorise les métiers collaboratifs et d’équipe (+10 pts)',
+      },
+      {
+        id: 'autonome',
+        label: 'Travailler en autonomie et gérer mon travail seul(e)',
+        traitValue: 'autonome',
+        weightDescription: 'Favorise les métiers indépendants ou à forte autonomie (+10 pts)',
+      },
+      {
+        id: 'mixte',
+        label: 'Alterner moments au calme seul(e) et échanges avec des collègues ou clients',
+        traitValue: 'mixte',
+        weightDescription: 'Favorise les métiers équilibrés entre autonomie et contacts',
+      },
+      {
+        id: 'indecis',
+        label: 'Je ne sais pas',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre',
+      },
+    ],
+  },
+  {
+    number: 36,
+    id: 'q36',
+    category: 'Contraintes',
+    prompt: 'Quel niveau de revenu aimerais-tu viser après quelques années d’expérience en France ?',
+    options: [
+      {
+        id: 'stable',
+        label: 'Un salaire stable et suffisant pour vivre sereinement (environ 1 800 € – 2 300 € net/mois)',
+        traitValue: 'stable',
+        weightDescription: 'Compatible avec l’ensemble des métiers stables',
+      },
+      {
+        id: 'confortable',
+        label: 'Un revenu confortable qui progresse (environ 2 300 € – 3 200 € net/mois)',
+        traitValue: 'confortable',
+        weightDescription: 'Valorise les métiers atteignant 2 300 €+ net avec expérience (+6 pts)',
+      },
+      {
+        id: 'eleve',
+        label: 'Un haut niveau de rémunération, même avec plus de responsabilités (3 200 €+ net/mois)',
+        traitValue: 'eleve',
+        weightDescription: 'Valorise les métiers à fort potentiel salarial (+10 pts)',
+      },
+      {
+        id: 'indecis',
+        label: 'Ce n’est pas mon critère principal pour l’instant',
+        traitValue: 'indecis',
+        weightDescription: 'Neutre sur le critère de rémunération',
+      },
+    ],
+  },
+];

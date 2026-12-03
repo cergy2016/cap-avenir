@@ -1,0 +1,6 @@
+{
+  "name": "CapAvenir — Orientation Métiers",
+  "description": "Application d'orientation professionnelle pour les jeunes de 14 à 25 ans en France : 36 questions concrètes, profil RIASEC et pistes de métiers adaptées à vos envies et contraintes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
